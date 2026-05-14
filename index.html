@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estado de Cuenta — Mayo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE8;
+    --text: #1A1916;
+    --text-muted: #6B6860;
+    --border: rgba(0,0,0,0.08);
+    --blue: #1F9BDE;
+    --teal: #2BB5A0;
+    --coral: #E05A3A;
+    --amber: #D4891A;
+    --purple: #7A5AF8;
+    --green: #3D9A5C;
+    --pink: #C4447E;
+    --gray: #888780;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .header {
+    background: var(--text);
+    color: white;
+    padding: 2.5rem 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    right: 80px;
+    bottom: -80px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.75rem;
+  }
+
+  .header-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 6px;
+  }
+
+  .header-title {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: white;
+  }
+
+  .card-badge {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.05em;
+  }
+
+  .header-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+
+  .kpi-item { }
+  .kpi-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-weight: 600;
+    color: white;
+    letter-spacing: -0.02em;
+  }
+  .kpi-value .currency {
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.5);
+    margin-right: 2px;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+
+  .main {
+    padding: 2rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2rem 0 1.25rem;
+  }
+
+  .section-divider span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Category bars */
+  .cat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .cat-row:last-child { margin-bottom: 0; }
+
+  .cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cat-name {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cat-bar-wrap {
+    flex: 2;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .cat-bar {
+    height: 100%;
+    border-radius: 99px;
+  }
+
+  .cat-amount {
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .cat-pct {
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Merchant list */
+  .merchant-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .merchant-row:last-child { border-bottom: none; }
+
+  .merchant-rank {
+    width: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .merchant-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .merchant-info { flex: 1; overflow: hidden; }
+
+  .merchant-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .merchant-cat {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .merchant-amount {
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+  }
+
+  /* Transaction table */
+  .tx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .tx-table th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tx-table th:last-child { text-align: right; }
+
+  .tx-table td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .tx-table tr:last-child td { border-bottom: none; }
+
+  .tx-table tr:hover td { background: var(--surface2); }
+
+  .tx-date {
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .tx-desc {
+    font-weight: 400;
+    color: var(--text);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tx-amount {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    text-align: right;
+    color: var(--coral);
+  }
+
+  .tx-amount.credit {
+    color: var(--teal);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .pagination-info {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .pagination-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-page {
+    padding: 5px 12px;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+
+  .btn-page:hover { background: #E5E3DC; }
+  .btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Category filter buttons */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .filter-btn {
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active {
+    background: var(--text);
+    color: white;
+    border-color: var(--text);
+  }
+
+  .footer {
+    text-align: center;
+    padding: 2rem 3rem;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-label">Estado de Cuenta</div>
+      <div class="header-title">Abril — Mayo 2026</div>
+    </div>
+    <div class="card-badge">VISA CONNECTMILES **** 4267</div>
+  </div>
+  <div class="header-kpis">
+    <div class="kpi-item">
+      <div class="kpi-label">Total gastado</div>
+      <div class="kpi-value"><span class="currency">$</span>4,370.65</div>
+      <div class="kpi-sub">119 transacciones</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">Pagos realizados</div>
+      <div class="kpi-value"><span class="currency">$</span>9,259.32</div>
+      <div class="kpi-sub">2 pagos</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">Promedio diario</div>
+      <div class="kpi-value"><span class="currency">$</span>145.69</div>
+      <div class="kpi-sub">por día con gasto</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">Mayor gasto único</div>
+      <div class="kpi-value"><span class="currency">$</span>477.24</div>
+      <div class="kpi-sub">Centro Médico Paitilla</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Row 1: Donut + Category bars + Weekly chart -->
+  <div class="grid-3">
+
+    <!-- Donut -->
+    <div class="card">
+      <div class="card-title">Por categoría</div>
+      <div class="chart-wrap" style="height: 200px;">
+        <canvas id="donutChart" role="img" aria-label="Donut chart de gastos por categoría">Salud 35%, Tiendas 18%, Comida 18%, Viajes 11%, Transporte 6%, Entretenimiento 5%, Otros 7%.</canvas>
+      </div>
+      <div id="donut-legend" style="margin-top: 12px; display: flex; flex-direction: column; gap: 5px;"></div>
+    </div>
+
+    <!-- Category bars -->
+    <div class="card" style="grid-column: span 2;">
+      <div class="card-title">Desglose por categoría</div>
+      <div id="cat-bars"></div>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Daily spend chart -->
+  <div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-title">Gasto diario</div>
+    <div class="chart-wrap" style="height: 200px;">
+      <canvas id="dailyChart" role="img" aria-label="Bar chart de gasto diario de tarjeta de crédito">Gasto diario de la tarjeta entre abril y mayo 2026.</canvas>
+    </div>
+  </div>
+
+  <!-- Row 3: Top merchants + Weekly -->
+  <div class="grid-2">
+
+    <!-- Top merchants -->
+    <div class="card">
+      <div class="card-title">Top 10 comercios</div>
+      <div id="merchant-list"></div>
+    </div>
+
+    <!-- Weekly -->
+    <div class="card">
+      <div class="card-title">Gasto por semana</div>
+      <div class="chart-wrap" style="height: 240px;">
+        <canvas id="weeklyChart" role="img" aria-label="Bar chart de gasto semanal">Gasto semanal del período.</canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Transaction table -->
+  <div class="section-divider"><span>Detalle de transacciones</span></div>
+
+  <div class="card">
+    <div class="filter-row" id="filter-row"></div>
+    <table class="tx-table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Descripción</th>
+          <th>Categoría</th>
+          <th>Monto</th>
+        </tr>
+      </thead>
+      <tbody id="tx-body"></tbody>
+    </table>
+    <div class="pagination">
+      <span class="pagination-info" id="page-info"></span>
+      <div class="pagination-btns">
+        <button class="btn-page" id="btn-prev" onclick="changePage(-1)">← Anterior</button>
+        <button class="btn-page" id="btn-next" onclick="changePage(1)">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Generado automáticamente · VISA ConnectMiles Signature **** 4267 · Mayo 2026
+</div>
+
+<script>
+const CAT_COLORS = {
+  'Salud': '#E05A3A',
+  'Tiendas y almacenes': '#7A5AF8',
+  'Comida y Bebida': '#D4891A',
+  'Viajes': '#1F9BDE',
+  'Transporte': '#2BB5A0',
+  'Entretenimiento': '#C4447E',
+  'Servicios': '#3D9A5C',
+  'Supermercados': '#6B6860',
+  'Cargos': '#B0ADA6',
+  'Pagos': '#B0ADA6',
+};
+
+const CAT_BG = {
+  'Salud': '#FAECE7',
+  'Tiendas y almacenes': '#EEEDFE',
+  'Comida y Bebida': '#FAEEDA',
+  'Viajes': '#E6F1FB',
+  'Transporte': '#E1F5EE',
+  'Entretenimiento': '#FBEAF0',
+  'Servicios': '#EAF3DE',
+  'Supermercados': '#F1EFE8',
+  'Cargos': '#F1EFE8',
+  'Pagos': '#F1EFE8',
+};
+
+const catData = {
+  'Salud': 1538.19,
+  'Tiendas y almacenes': 792.64,
+  'Comida y Bebida': 765.75,
+  'Viajes': 496.52,
+  'Transporte': 264.32,
+  'Entretenimiento': 216.98,
+  'Servicios': 167.83,
+  'Supermercados': 114.76,
+  'Cargos': 13.66,
+};
+
+const topMerchants = [
+  { name: 'Centro Médico Paitilla', cat: 'Salud', amount: 477.24, initials: 'CM' },
+  { name: 'Clínica Dermatológica', cat: 'Salud', amount: 410.00, initials: 'CD' },
+  { name: 'Tennis Warehouse', cat: 'Tiendas y almacenes', amount: 379.83, initials: 'TW' },
+  { name: 'Feet Shoes PTY', cat: 'Salud', amount: 299.60, initials: 'FS' },
+  { name: 'Tucan Country Pro Shop', cat: 'Viajes', amount: 209.64, initials: 'TC' },
+  { name: 'The Spa Santa María', cat: 'Viajes', amount: 149.76, initials: 'SP' },
+  { name: 'Golf Lab Fitting', cat: 'Tiendas y almacenes', amount: 128.40, initials: 'GL' },
+  { name: 'Paul Bakery Evolution', cat: 'Comida y Bebida', amount: 125.74, initials: 'PB' },
+  { name: 'Clínica Arango Orillac', cat: 'Salud', amount: 120.00, initials: 'CA' },
+  { name: 'Cinépolis Town Center', cat: 'Entretenimiento', amount: 119.10, initials: 'CI' },
+];
+
+const allTransactions = [
+  { date: '08/04/2026', desc: 'GRACIAS POR SU PAGO - BANCA MOVIL', cat: 'Pagos', amount: 5000, type: 'credit' },
+  { date: '02/05/2026', desc: 'GRACIAS POR SU PAGO - BANCA MOVIL', cat: 'Pagos', amount: 4259.32, type: 'credit' },
+  { date: '07/05/2026', desc: 'SEGURO DE DESGRAVAMEN', cat: 'Cargos', amount: -8.5, type: 'debit' },
+  { date: '07/05/2026', desc: 'ITBMS CARGO POR SEGURO', cat: 'Cargos', amount: -0.23, type: 'debit' },
+  { date: '07/05/2026', desc: 'ITBMS CARGO POR SEGURO', cat: 'Cargos', amount: -0.43, type: 'debit' },
+  { date: '07/05/2026', desc: 'SEGURO DE FRAUDE MENSUAL', cat: 'Cargos', amount: -4.5, type: 'debit' },
+  { date: '07/04/2026', desc: 'UNIDO COFFE ROASTERS - PANAMA', cat: 'Comida y Bebida', amount: -4.25, type: 'debit' },
+  { date: '07/04/2026', desc: 'GOLF Y TENNIS CENTER - BELLA VISTA', cat: 'Entretenimiento', amount: -27.82, type: 'debit' },
+  { date: '08/04/2026', desc: 'CLINICA DERMATOLOGICA - PANAMA', cat: 'Salud', amount: -210, type: 'debit' },
+  { date: '08/04/2026', desc: 'Tucan Country Pro Shop', cat: 'Viajes', amount: -64.19, type: 'debit' },
+  { date: '08/04/2026', desc: 'CLICK PARKING PANAMA', cat: 'Transporte', amount: -4.95, type: 'debit' },
+  { date: '08/04/2026', desc: 'FIT MARKET - PANAMA', cat: 'Supermercados', amount: -32.42, type: 'debit' },
+  { date: '08/04/2026', desc: 'DURAN COFFEE STORE-S F', cat: 'Comida y Bebida', amount: -4.5, type: 'debit' },
+  { date: '08/04/2026', desc: 'GOLF Y TENNIS CENTER - BELLA VISTA', cat: 'Entretenimiento', amount: -37.45, type: 'debit' },
+  { date: '08/04/2026', desc: 'ISHOP TOWN CENTER', cat: 'Tiendas y almacenes', amount: -53.4, type: 'debit' },
+  { date: '09/04/2026', desc: 'Tucan Country Pro Shop', cat: 'Viajes', amount: -48.15, type: 'debit' },
+  { date: '09/04/2026', desc: 'HOROKO REST BAR - VERACRUZ', cat: 'Comida y Bebida', amount: -4.21, type: 'debit' },
+  { date: '10/04/2026', desc: 'TENNIS WAREHOUSE', cat: 'Tiendas y almacenes', amount: -379.83, type: 'debit' },
+  { date: '10/04/2026', desc: 'EDIFICIO PH ROYAL CENT', cat: 'Transporte', amount: -2.05, type: 'debit' },
+  { date: '10/04/2026', desc: 'EDIFICIO PH ROYAL CENT', cat: 'Transporte', amount: -3.85, type: 'debit' },
+  { date: '10/04/2026', desc: 'PORTEX', cat: 'Transporte', amount: -8.56, type: 'debit' },
+  { date: '10/04/2026', desc: 'PALPITO CAFE - BELLA VISTA', cat: 'Comida y Bebida', amount: -8, type: 'debit' },
+  { date: '10/04/2026', desc: 'PUB 23INC', cat: 'Comida y Bebida', amount: -21.63, type: 'debit' },
+  { date: '11/04/2026', desc: 'LES MECS', cat: 'Comida y Bebida', amount: -5.89, type: 'debit' },
+  { date: '11/04/2026', desc: 'LES MECS', cat: 'Comida y Bebida', amount: -10.7, type: 'debit' },
+  { date: '11/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -15.6, type: 'debit' },
+  { date: '11/04/2026', desc: 'CINEPOLIS TOWNCENTER V', cat: 'Entretenimiento', amount: -43.5, type: 'debit' },
+  { date: '11/04/2026', desc: 'FELIPE MOTTA WINE STOR', cat: 'Tiendas y almacenes', amount: -114.15, type: 'debit' },
+  { date: '12/04/2026', desc: 'LETO COFFE BREW BAR', cat: 'Comida y Bebida', amount: -4.5, type: 'debit' },
+  { date: '12/04/2026', desc: 'LETO COFFE BREW BAR', cat: 'Comida y Bebida', amount: -18.15, type: 'debit' },
+  { date: '12/04/2026', desc: 'CINEPOLIS TOWNCENTER V', cat: 'Entretenimiento', amount: -75.6, type: 'debit' },
+  { date: '13/04/2026', desc: 'SERVICIO FIJO MAS MOVI', cat: 'Servicios', amount: -48.26, type: 'debit' },
+  { date: '13/04/2026', desc: 'DELTA CHANIS CORREDOR', cat: 'Transporte', amount: -72, type: 'debit' },
+  { date: '13/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -3.85, type: 'debit' },
+  { date: '13/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -35.8, type: 'debit' },
+  { date: '14/04/2026', desc: 'SHERATON PANAMA HOTEL', cat: 'Viajes', amount: -5.35, type: 'debit' },
+  { date: '14/04/2026', desc: 'Tucan Country Pro Shop', cat: 'Viajes', amount: -48.15, type: 'debit' },
+  { date: '14/04/2026', desc: 'PORTEX', cat: 'Transporte', amount: -13.27, type: 'debit' },
+  { date: '14/04/2026', desc: 'PUB 23INC', cat: 'Comida y Bebida', amount: -4.68, type: 'debit' },
+  { date: '14/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -33.06, type: 'debit' },
+  { date: '15/04/2026', desc: 'MY ADVANTAGE SPORTS CO', cat: 'Salud', amount: -65, type: 'debit' },
+  { date: '15/04/2026', desc: 'Tucan Country Pro Shop', cat: 'Viajes', amount: -49.15, type: 'debit' },
+  { date: '16/04/2026', desc: 'EDIFICIO PH ROYAL CENT', cat: 'Transporte', amount: -2.35, type: 'debit' },
+  { date: '16/04/2026', desc: 'PORTEX', cat: 'Transporte', amount: -12.3, type: 'debit' },
+  { date: '16/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -3.85, type: 'debit' },
+  { date: '17/04/2026', desc: 'STA MARIA COFFEE SHOP', cat: 'Viajes', amount: -7.49, type: 'debit' },
+  { date: '17/04/2026', desc: 'COFFE STORE PANAFOTO C', cat: 'Comida y Bebida', amount: -6.15, type: 'debit' },
+  { date: '18/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -8.8, type: 'debit' },
+  { date: '18/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -15.25, type: 'debit' },
+  { date: '19/04/2026', desc: 'CLAUDE.AI SUBSCRIPTION - ANTHROPIC', cat: 'Tiendas y almacenes', amount: -20, type: 'debit' },
+  { date: '19/04/2026', desc: 'FOODIE MARKET SANTA MA', cat: 'Supermercados', amount: -11.87, type: 'debit' },
+  { date: '19/04/2026', desc: 'CLUB DE GOLF DE PMA.', cat: 'Comida y Bebida', amount: -3.74, type: 'debit' },
+  { date: '19/04/2026', desc: 'CLUB DE GOLF DE PMA.', cat: 'Comida y Bebida', amount: -32.42, type: 'debit' },
+  { date: '19/04/2026', desc: 'LETO COFFE BREW BAR', cat: 'Comida y Bebida', amount: -39.25, type: 'debit' },
+  { date: '20/04/2026', desc: 'APPLE.COM/BILL', cat: 'Tiendas y almacenes', amount: -10.99, type: 'debit' },
+  { date: '20/04/2026', desc: 'APPLE.COM/BILL', cat: 'Tiendas y almacenes', amount: -19.99, type: 'debit' },
+  { date: '21/04/2026', desc: 'FARMACIA ARROCHA VIA E', cat: 'Salud', amount: -7.18, type: 'debit' },
+  { date: '21/04/2026', desc: 'CLINICA ARANGO ORILLAC', cat: 'Salud', amount: -120, type: 'debit' },
+  { date: '22/04/2026', desc: 'FARMAS - SANTA MARIA', cat: 'Salud', amount: -3.95, type: 'debit' },
+  { date: '22/04/2026', desc: 'CLINICA DERMATOLOGICA', cat: 'Salud', amount: -200, type: 'debit' },
+  { date: '22/04/2026', desc: 'CLICK PARKING PANAMA', cat: 'Transporte', amount: -2.6, type: 'debit' },
+  { date: '22/04/2026', desc: 'PORTEX', cat: 'Transporte', amount: -4.82, type: 'debit' },
+  { date: '22/04/2026', desc: 'DELTA LLANO BONITO', cat: 'Transporte', amount: -30, type: 'debit' },
+  { date: '22/04/2026', desc: 'PANABAR', cat: 'Entretenimiento', amount: -6.95, type: 'debit' },
+  { date: '22/04/2026', desc: 'PANABAR', cat: 'Entretenimiento', amount: -8, type: 'debit' },
+  { date: '23/04/2026', desc: 'MY ADVANTAGE SPORTS CO', cat: 'Salud', amount: -45, type: 'debit' },
+  { date: '23/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -3.41, type: 'debit' },
+  { date: '24/04/2026', desc: 'FARMAS - SANTA MARIA', cat: 'Salud', amount: -29.86, type: 'debit' },
+  { date: '24/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -4.01, type: 'debit' },
+  { date: '25/04/2026', desc: 'FARMAS - SANTA MARIA', cat: 'Salud', amount: -4.27, type: 'debit' },
+  { date: '25/04/2026', desc: 'FIT MARKET - PANAMA', cat: 'Supermercados', amount: -33.42, type: 'debit' },
+  { date: '25/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -8.8, type: 'debit' },
+  { date: '25/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -13.6, type: 'debit' },
+  { date: '25/04/2026', desc: 'GOLF Y TENNIS CENTER', cat: 'Entretenimiento', amount: -17.66, type: 'debit' },
+  { date: '26/04/2026', desc: 'CITTA SALON BEAUTY AND', cat: 'Servicios', amount: -34.24, type: 'debit' },
+  { date: '26/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -11.6, type: 'debit' },
+  { date: '26/04/2026', desc: 'HAAGEN DAZS SANTAMARIA', cat: 'Comida y Bebida', amount: -13.5, type: 'debit' },
+  { date: '26/04/2026', desc: 'BBQFELLAS SMOKE HOUSE', cat: 'Comida y Bebida', amount: -64.94, type: 'debit' },
+  { date: '27/04/2026', desc: 'Disney Plus', cat: 'Servicios', amount: -17.99, type: 'debit' },
+  { date: '27/04/2026', desc: 'FARMACIA HOSPITAL PAIT', cat: 'Salud', amount: -6.05, type: 'debit' },
+  { date: '27/04/2026', desc: 'CENTRO MEDICO PAITILLA', cat: 'Salud', amount: -477.24, type: 'debit' },
+  { date: '27/04/2026', desc: 'PORTEX', cat: 'Transporte', amount: -24.62, type: 'debit' },
+  { date: '27/04/2026', desc: 'DELTA CHANIS CORREDOR', cat: 'Transporte', amount: -40, type: 'debit' },
+  { date: '27/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -4.01, type: 'debit' },
+  { date: '27/04/2026', desc: 'DURAN COFFEE STORE SUC', cat: 'Comida y Bebida', amount: -4.5, type: 'debit' },
+  { date: '27/04/2026', desc: 'DURAN COFFEE STORE SUC', cat: 'Comida y Bebida', amount: -9.7, type: 'debit' },
+  { date: '28/04/2026', desc: 'AUTO CITY', cat: 'Transporte', amount: -2.95, type: 'debit' },
+  { date: '28/04/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -3.85, type: 'debit' },
+  { date: '28/04/2026', desc: 'P BUNGLA - BELLA VISTA', cat: 'Comida y Bebida', amount: -20.63, type: 'debit' },
+  { date: '28/04/2026', desc: 'P BUNGLA - BELLA VISTA', cat: 'Comida y Bebida', amount: -28.88, type: 'debit' },
+  { date: '29/04/2026', desc: 'SPOTIFY - STOCKHOLM', cat: 'Tiendas y almacenes', amount: -6.99, type: 'debit' },
+  { date: '29/04/2026', desc: 'COPA AIR 2300061951750', cat: 'Viajes', amount: -109.73, type: 'debit' },
+  { date: '29/04/2026', desc: 'TACOS DE LA NETA', cat: 'Comida y Bebida', amount: -3.51, type: 'debit' },
+  { date: '29/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -4.01, type: 'debit' },
+  { date: '29/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -6.96, type: 'debit' },
+  { date: '29/04/2026', desc: 'FREQUENCY SOUND BAR', cat: 'Comida y Bebida', amount: -49.14, type: 'debit' },
+  { date: '29/04/2026', desc: 'GOLF LAB FITTING CENTE', cat: 'Tiendas y almacenes', amount: -128.4, type: 'debit' },
+  { date: '30/04/2026', desc: 'UNIDO COFFE ROASTERS C', cat: 'Comida y Bebida', amount: -2, type: 'debit' },
+  { date: '30/04/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -6.96, type: 'debit' },
+  { date: '01/05/2026', desc: 'FARMACIA ARROCHA CORON', cat: 'Salud', amount: -70.04, type: 'debit' },
+  { date: '01/05/2026', desc: 'STA MARIA COFFEE SHOP', cat: 'Viajes', amount: -14.55, type: 'debit' },
+  { date: '01/05/2026', desc: 'GELARTI CORONADO', cat: 'Supermercados', amount: -6.7, type: 'debit' },
+  { date: '01/05/2026', desc: 'RIBA SMITH CORONADO 2', cat: 'Supermercados', amount: -30.35, type: 'debit' },
+  { date: '01/05/2026', desc: 'CIAO RAGAZZI CORO', cat: 'Comida y Bebida', amount: -91.85, type: 'debit' },
+  { date: '03/05/2026', desc: 'KAHVE PANAMA COFFEE 1', cat: 'Comida y Bebida', amount: -9.75, type: 'debit' },
+  { date: '03/05/2026', desc: 'EL CHIRINGUITO DE SANT', cat: 'Comida y Bebida', amount: -81.32, type: 'debit' },
+  { date: '04/05/2026', desc: 'FEET SHOES PTY', cat: 'Salud', amount: -299.6, type: 'debit' },
+  { date: '04/05/2026', desc: 'THE SPA SANTA MARIA', cat: 'Viajes', amount: -149.76, type: 'debit' },
+  { date: '04/05/2026', desc: 'SERVICIO FIJO MAS MOVI', cat: 'Servicios', amount: -46.34, type: 'debit' },
+  { date: '04/05/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -3.21, type: 'debit' },
+  { date: '04/05/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -13.68, type: 'debit' },
+  { date: '05/05/2026', desc: 'THE BARBER SHOP CDE', cat: 'Servicios', amount: -21, type: 'debit' },
+  { date: '05/05/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -3.21, type: 'debit' },
+  { date: '05/05/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -4.01, type: 'debit' },
+  { date: '05/05/2026', desc: 'MAISSI COSTA DEL ESTE', cat: 'Tiendas y almacenes', amount: -37.4, type: 'debit' },
+  { date: '06/05/2026', desc: 'TACO STOP VILLAFONTANA', cat: 'Comida y Bebida', amount: -1.27, type: 'debit' },
+  { date: '06/05/2026', desc: 'APPLE.COM/BILL', cat: 'Tiendas y almacenes', amount: -4.99, type: 'debit' },
+  { date: '06/05/2026', desc: 'DELTA CALLE URUGUAY', cat: 'Transporte', amount: -40, type: 'debit' },
+  { date: '06/05/2026', desc: 'PAUL BAKERY EVOLUTION', cat: 'Comida y Bebida', amount: -3.41, type: 'debit' },
+  { date: '06/05/2026', desc: 'UNIDO COFFE ROASTERS', cat: 'Comida y Bebida', amount: -5.75, type: 'debit' },
+  { date: '07/05/2026', desc: 'AIRALO - SINGAPORE', cat: 'Tiendas y almacenes', amount: -16.5, type: 'debit' },
+];
+
+const dailyData = [
+  { label: '07 abr', val: 32.07 },
+  { label: '08 abr', val: 406.91 },
+  { label: '09 abr', val: 52.36 },
+  { label: '10 abr', val: 423.92 },
+  { label: '11 abr', val: 189.84 },
+  { label: '12 abr', val: 98.25 },
+  { label: '13 abr', val: 159.91 },
+  { label: '14 abr', val: 104.51 },
+  { label: '15 abr', val: 114.15 },
+  { label: '16 abr', val: 18.50 },
+  { label: '17 abr', val: 13.64 },
+  { label: '18 abr', val: 24.05 },
+  { label: '19 abr', val: 107.28 },
+  { label: '20 abr', val: 30.98 },
+  { label: '21 abr', val: 127.18 },
+  { label: '22 abr', val: 256.32 },
+  { label: '23 abr', val: 48.41 },
+  { label: '24 abr', val: 33.87 },
+  { label: '25 abr', val: 77.75 },
+  { label: '26 abr', val: 124.28 },
+  { label: '27 abr', val: 584.11 },
+  { label: '28 abr', val: 56.31 },
+  { label: '29 abr', val: 308.74 },
+  { label: '30 abr', val: 8.96 },
+  { label: '01 may', val: 213.49 },
+  { label: '03 may', val: 91.07 },
+  { label: '04 may', val: 512.59 },
+  { label: '05 may', val: 65.62 },
+  { label: '06 may', val: 55.42 },
+  { label: '07 may', val: 30.16 },
+];
+const weeklyData = {1:1000.42,2:1435.7,3:435.78,4:1181.05,5:317.7};
+
+// --- Build category bars ---
+const total = Object.values(catData).reduce((a,b) => a+b, 0);
+const catBarsEl = document.getElementById('cat-bars');
+const sortedCats = Object.entries(catData).filter(([k]) => k !== 'Pagos').sort((a,b) => b[1]-a[1]);
+sortedCats.forEach(([cat, val]) => {
+  const pct = (val / total * 100).toFixed(1);
+  const barWidth = (val / sortedCats[0][1] * 100).toFixed(1);
+  catBarsEl.innerHTML += `
+    <div class="cat-row">
+      <div class="cat-dot" style="background:${CAT_COLORS[cat] || '#888'}"></div>
+      <span class="cat-name">${cat}</span>
+      <div class="cat-bar-wrap"><div class="cat-bar" style="width:${barWidth}%;background:${CAT_COLORS[cat] || '#888'}"></div></div>
+      <span class="cat-amount">$${val.toLocaleString('es-PA', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
+      <span class="cat-pct">${pct}%</span>
+    </div>`;
+});
+
+// --- Donut chart ---
+const donutCtx = document.getElementById('donutChart').getContext('2d');
+const donutCats = sortedCats.filter(([k]) => k !== 'Cargos');
+new Chart(donutCtx, {
+  type: 'doughnut',
+  data: {
+    labels: donutCats.map(([k]) => k),
+    datasets: [{
+      data: donutCats.map(([,v]) => v),
+      backgroundColor: donutCats.map(([k]) => CAT_COLORS[k] || '#888'),
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '68%',
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: {
+        label: (ctx) => ` $${ctx.raw.toLocaleString('es-PA', {minimumFractionDigits:2})} (${(ctx.raw/total*100).toFixed(1)}%)`
+      }
+    }}
+  }
+});
+
+const legendEl = document.getElementById('donut-legend');
+donutCats.slice(0,5).forEach(([cat, val]) => {
+  legendEl.innerHTML += `<div style="display:flex;align-items:center;gap:6px;font-size:11.5px;">
+    <span style="width:8px;height:8px;border-radius:2px;background:${CAT_COLORS[cat]};flex-shrink:0"></span>
+    <span style="color:var(--text-muted);flex:1">${cat}</span>
+    <span style="font-weight:500;font-family:'DM Mono',monospace">$${val.toLocaleString('es-PA',{minimumFractionDigits:0,maximumFractionDigits:0})}</span>
+  </div>`;
+});
+
+// --- Daily chart ---
+const dLabels = dailyData.map(d => d.label);
+const dVals = dailyData.map(d => d.val);
+const dColors = dVals.map(v => v > 300 ? '#E05A3A' : v > 150 ? '#D4891A' : '#2BB5A0');
+
+const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+new Chart(dailyCtx, {
+  type: 'bar',
+  data: {
+    labels: dLabels,
+    datasets: [{
+      label: 'Gasto diario',
+      data: dVals,
+      backgroundColor: dColors,
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: (ctx) => ` $${ctx.raw.toLocaleString('es-PA', {minimumFractionDigits:2})}` }
+    }},
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45, autoSkip: false } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => '$'+v, font: { size: 11 } } }
+    }
+  }
+});
+
+// --- Weekly chart ---
+const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+new Chart(weeklyCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Sem 1\n1–7 abr', 'Sem 2\n8–14 abr', 'Sem 3\n15–21 abr', 'Sem 4\n22–28 abr', 'Sem 5\n29 abr–7 may'],
+    datasets: [{
+      label: 'Total semana',
+      data: [1000.42, 1435.7, 435.78, 1181.05, 317.7],
+      backgroundColor: ['#2BB5A0','#E05A3A','#2BB5A0','#D4891A','#2BB5A0'],
+      borderRadius: 6,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: (ctx) => ` $${ctx.raw.toLocaleString('es-PA', {minimumFractionDigits:2})}` }
+    }},
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => '$'+v, font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// --- Merchants ---
+const merchantEl = document.getElementById('merchant-list');
+topMerchants.forEach((m, i) => {
+  const cat = m.cat;
+  const color = CAT_COLORS[cat] || '#888';
+  const bg = CAT_BG[cat] || '#F1EFE8';
+  merchantEl.innerHTML += `
+    <div class="merchant-row">
+      <span class="merchant-rank">${i+1}</span>
+      <div class="merchant-icon" style="background:${bg};color:${color}">${m.initials}</div>
+      <div class="merchant-info">
+        <div class="merchant-name">${m.name}</div>
+        <div class="merchant-cat">${m.cat}</div>
+      </div>
+      <div class="merchant-amount">$${m.amount.toLocaleString('es-PA',{minimumFractionDigits:2})}</div>
+    </div>`;
+});
+
+// --- Transaction table with filter + pagination ---
+const ROWS_PER_PAGE = 15;
+let currentPage = 1;
+let activeFilter = 'Todos';
+
+const allCats = ['Todos', ...Object.keys(catData).filter(k => k !== 'Cargos')];
+const filterRow = document.getElementById('filter-row');
+allCats.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn' + (cat === 'Todos' ? ' active' : '');
+  btn.textContent = cat;
+  btn.onclick = () => {
+    activeFilter = cat;
+    currentPage = 1;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+  };
+  filterRow.appendChild(btn);
+});
+
+function renderTable() {
+  const filtered = activeFilter === 'Todos'
+    ? allTransactions
+    : allTransactions.filter(t => t.cat === activeFilter);
+
+  const totalPages = Math.ceil(filtered.length / ROWS_PER_PAGE);
+  const start = (currentPage - 1) * ROWS_PER_PAGE;
+  const page = filtered.slice(start, start + ROWS_PER_PAGE);
+
+  const tbody = document.getElementById('tx-body');
+  tbody.innerHTML = '';
+
+  page.forEach(tx => {
+    const isCredit = tx.type === 'credit';
+    const amtStr = isCredit
+      ? `+$${tx.amount.toLocaleString('es-PA',{minimumFractionDigits:2})}`
+      : `-$${Math.abs(tx.amount).toLocaleString('es-PA',{minimumFractionDigits:2})}`;
+    const color = CAT_COLORS[tx.cat] || '#888';
+    const bg = CAT_BG[tx.cat] || '#F1EFE8';
+    tbody.innerHTML += `<tr>
+      <td class="tx-date">${tx.date}</td>
+      <td class="tx-desc" title="${tx.desc}">${tx.desc}</td>
+      <td><span class="badge" style="background:${bg};color:${color}">${tx.cat}</span></td>
+      <td class="tx-amount ${isCredit ? 'credit' : ''}">${amtStr}</td>
+    </tr>`;
+  });
+
+  document.getElementById('page-info').textContent = `${start+1}–${Math.min(start+ROWS_PER_PAGE, filtered.length)} de ${filtered.length} transacciones`;
+  document.getElementById('btn-prev').disabled = currentPage === 1;
+  document.getElementById('btn-next').disabled = currentPage >= totalPages;
+}
+
+function changePage(dir) {
+  currentPage += dir;
+  renderTable();
+}
+
+renderTable();
+</script>
+</body>
+</html>
